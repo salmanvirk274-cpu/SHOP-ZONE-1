@@ -1,38 +1,353 @@
-create table if not exists products (
-  id bigint primary key,
-  name text,
-  category text,
-  price numeric,
-  old_price numeric,
-  image text,
-  description text
-);
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shop Zone — Online Store Pakistan</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-create table if not exists orders (
-  id text primary key,
-  customer_name text,
-  phone text,
-  city text,
-  address text,
-  product_name text,
-  quantity int,
-  total_price numeric,
-  status text,
-  created_at text
-);
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            },
+            brand: {
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              100: '#ffedd5',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Poppins', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
 
-create table if not exists support_messages (
-  id bigint primary key,
-  sender_name text,
-  sender_email text,
-  message text,
-  created_at text
-);
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    body {
+      background-color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-24 selection:bg-brand-500 selection:text-white">
 
-alter table products enable row level security;
-alter table orders enable row level security;
-alter table support_messages enable row level security;
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-sm"></div>
 
-create policy "Public all products" on products for all using (true) with check (true);
-create policy "Public all orders" on orders for all using (true) with check (true);
-create policy "Public all support" on support_messages for all using (true) with check (true);
+  <!-- ==================== TOP STICKY HEADER (DARK NAVY #0f172a) ==================== -->
+  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-3.5 pt-3 pb-3">
+      <!-- Brand Row -->
+      <div class="flex items-center justify-between gap-2.5 mb-2.5">
+        <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="switchView('home')">
+          <!-- Circular Black & Gold VIP Crown Emblem (or custom uploaded logo) -->
+          <div id="headerLogoContainer" class="w-11 h-11 rounded-full bg-black border-2 border-amber-400 flex items-center justify-center shadow-md shadow-amber-500/20 overflow-hidden shrink-0">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white leading-none truncate">
+                Shop <span class="text-brand-500">Zone</span>
+              </h1>
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-1.5 py-0.5 rounded-md shrink-0">PK</span>
+            </div>
+            <p class="text-[11px] text-slate-300 mt-0.5 truncate">All Over Pakistan • Cash on Delivery</p>
+          </div>
+        </div>
+
+        <!-- Quick Support & Admin Lock Buttons -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="switchView('support')" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700/80 flex items-center justify-center text-slate-200 transition" title="Customer Support">
+            <i class="fa-solid fa-headset text-sm"></i>
+          </button>
+          <button onclick="openAdminGate()" class="relative w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700/80 flex items-center justify-center text-slate-300 transition" title="Owner Access">
+            <i id="headerLockIcon" class="fa-solid fa-lock text-sm text-slate-400"></i>
+            <span id="headerOrderBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-brand-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+        <input
+          type="text"
+          id="searchInput"
+          oninput="handleSearch(this.value)"
+          placeholder="Search watches, earbuds, fashion..."
+          class="w-full bg-navy-800 text-white placeholder-slate-400 text-sm rounded-xl pl-10 pr-9 py-2.5 border border-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+        />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs p-1">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-6xl mx-auto">
+
+    <!-- VIEW 1: STOREFRONT (HOME) -->
+    <section id="view-home" class="px-3 sm:px-4 pt-3.5 animate-fade-in">
+      <!-- Promo Banner -->
+      <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 rounded-2xl p-3.5 sm:p-4 mb-3.5 text-white border border-slate-800 shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-brand-500 text-white px-2 py-0.5 rounded-md mb-1">Free Delivery Deal</span>
+          <h2 class="font-display font-bold text-sm sm:text-base leading-snug">Order Now & Pay Cash at Your Doorstep!</h2>
+          <p class="text-[11px] text-slate-300 mt-0.5">Fast 2–4 Days Delivery Across Pakistan</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-brand-500/20 border border-brand-500/40 text-brand-400 flex items-center justify-center text-xl shrink-0">
+          <i class="fa-solid fa-truck-fast"></i>
+        </div>
+      </div>
+
+      <!-- Horizontal Category Pills -->
+      <div class="mb-3.5">
+        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Section Heading & Item Count -->
+      <div class="flex items-center justify-between mb-3 px-0.5">
+        <h3 id="gridHeading" class="font-display font-bold text-base sm:text-lg text-navy-900">All Products</h3>
+        <span id="productCountBadge" class="text-xs font-semibold text-slate-600 bg-slate-200/80 px-2.5 py-1 rounded-full">0 items</span>
+      </div>
+
+      <!-- Responsive 2-Column Mobile / 4-Column Desktop Product Grid -->
+      <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Product cards injected by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-14 px-4 bg-white rounded-2xl border border-slate-200/80 mt-2 shadow-sm">
+        <div class="w-16 h-16 rounded-full bg-brand-100 text-brand-500 flex items-center justify-center mx-auto mb-3 text-2xl">
+          <i class="fa-solid fa-box-open"></i>
+        </div>
+        <h4 id="emptyStateTitle" class="font-display font-bold text-base text-navy-900">No products found</h4>
+        <p id="emptyStateDesc" class="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">
+          Try clearing your filter or add new products from the Admin Panel.
+        </p>
+        <div class="mt-4 flex items-center justify-center gap-2">
+          <button id="emptyResetBtn" onclick="clearSearch()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Reset Filter</button>
+          <button onclick="openAdminGate()" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-xl shadow-sm transition">
+            <i class="fa-solid fa-plus mr-1"></i> Open Admin
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MARKAZ-STYLE SPLIT-SCREEN CATEGORIES VIEW -->
+    <section id="view-categories" class="hidden animate-fade-in">
+      <div class="flex min-h-[calc(100vh-185px)] bg-white border-t border-slate-200">
+        <!-- Left Narrow Sidebar (~95px wide, #f1f5f9) -->
+        <aside id="markazSidebar" class="w-[95px] sm:w-36 bg-[#f1f5f9] border-r border-slate-200/90 flex flex-col shrink-0 overflow-y-auto no-scrollbar">
+          <!-- Vertical category cards injected by JS -->
+        </aside>
+
+        <!-- Right Main Area: 2-Column Grid for Selected Category -->
+        <div class="flex-1 p-2.5 sm:p-4 bg-white overflow-y-auto">
+          <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
+            <div>
+              <h2 id="splitCatTitle" class="font-display font-bold text-sm sm:text-base text-navy-900">All</h2>
+              <p id="splitCatCount" class="text-[11px] text-slate-500">0 products</p>
+            </div>
+            <span class="text-[10px] font-bold bg-brand-100 text-brand-600 px-2 py-0.5 rounded-md">COD</span>
+          </div>
+
+          <div id="splitProductGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <!-- Filtered category products injected by JS -->
+          </div>
+
+          <div id="splitEmptyState" class="hidden text-center py-12 px-2">
+            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2 text-lg">
+              <i class="fa-solid fa-box-open"></i>
+            </div>
+            <p class="font-bold text-xs text-slate-700">No items in this category</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Add items to this category in Admin Panel.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CUSTOMER SUPPORT -->
+    <section id="view-support" class="hidden px-3 sm:px-4 pt-4 animate-fade-in max-w-xl mx-auto">
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+          <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-500 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-lg text-navy-900">Shop Zone Support</h2>
+            <p class="text-xs text-slate-500">Order tracking, parcel help & customer care</p>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Have a question about your order or delivery timeline? Contact our official customer support team via email below:
+        </p>
+
+        <div class="space-y-2.5">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-navy-900 text-brand-400 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-slate-400">Official Business Email</div>
+                <a href="mailto:Shopzone822@gmail.com" class="block text-xs sm:text-sm font-bold text-navy-900 hover:text-brand-600 truncate">Shopzone822@gmail.com</a>
+              </div>
+            </div>
+            <button onclick="copyText('Shopzone822@gmail.com', 'Support email copied!')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-brand-500 text-xs font-bold text-navy-900 shrink-0 transition">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- Direct Support Message Form (No Personal Phone Number Exposed) -->
+        <div class="pt-2 border-t border-slate-100">
+          <h3 class="font-display font-bold text-sm text-navy-900 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-paper-plane text-brand-500"></i> Send Direct Message to Support
+          </h3>
+          <form id="supportMessageForm" onsubmit="submitSupportMessage(event)" class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" id="suppName" required placeholder="Your Name" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-brand-500" />
+              <input type="text" id="suppOrderRef" placeholder="Order ID (Optional)" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-brand-500" />
+            </div>
+            <textarea id="suppMsgText" rows="2" required placeholder="Write your question or parcel query here..." class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:border-brand-500"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-display font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-paper-plane text-brand-400"></i> Send Message
+            </button>
+          </form>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2.5">
+          <i class="fa-solid fa-truck-fast text-emerald-600 mt-0.5"></i>
+          <div>
+            <strong>Delivery Time:</strong> 2 to 4 working days across Pakistan via Cash on Delivery (COD). Open parcel check available where supported.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3B: CUSTOMER PROFILE (GOOGLE ACCOUNT ATTACH + NAME, AGE, EMAIL) -->
+    <section id="view-profile" class="hidden px-3 sm:px-4 pt-4 animate-fade-in max-w-xl mx-auto space-y-4">
+      <!-- Connected Google Profile Card (Shown when saved) -->
+      <div id="profileSavedCard" class="hidden bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="profileAvatarCircle" class="w-14 h-14 rounded-full bg-navy-900 text-amber-400 font-display font-extrabold text-xl flex items-center justify-center shrink-0 border-2 border-brand-500 shadow-sm">
+              U
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h2 id="dispProfName" class="font-display font-bold text-base text-navy-900 truncate">Customer Name</h2>
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
+                  <i class="fa-brands fa-google text-[9px]"></i> Connected
+                </span>
+              </div>
+              <p id="dispProfEmail" class="text-xs text-slate-500 truncate mt-0.5">customer@gmail.com</p>
+              <p id="dispProfAge" class="text-[11px] font-semibold text-brand-600 mt-0.5">Age: --</p>
+            </div>
+          </div>
+          <button onclick="editCustomerProfile()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold shrink-0 transition">
+            <i class="fa-solid fa-pen mr-1"></i> Edit
+          </button>
+        </div>
+
+        <div id="dispProfAddressBox" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600">
+          <div class="font-bold text-navy-900 mb-0.5"><i class="fa-solid fa-location-dot text-brand-500 mr-1"></i> Default COD Delivery Address</div>
+          <p id="dispProfAddressText" class="leading-relaxed"></p>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-[11px] text-slate-400"><i class="fa-solid fa-shield-check text-emerald-500 mr-1"></i> Auto-fills checkout details</span>
+          <button onclick="disconnectCustomerProfile()" class="text-xs font-bold text-rose-600 hover:text-rose-700">
+            Disconnect Account
+          </button>
+        </div>
+      </div>
+
+      <!-- Google Attach & Profile Setup Form -->
+      <div id="profileSetupCard" class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+          <div class="w-12 h-12 rounded-2xl bg-navy-900 text-brand-400 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-user-circle"></i>
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-lg text-navy-900">My Profile</h2>
+            <p class="text-xs text-slate-500">Attach your Google account for faster COD checkout</p>
+          </div>
+        </div>
+
+        <!-- One-Tap Google Attach Button -->
+        <button type="button" onclick="quickAttachGooglePrompt()" class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-brand-400 text-navy-900 font-display font-bold text-xs sm:text-sm shadow-2xs transition flex items-center justify-center gap-2.5">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 19.9 7.4 23 12 23z"/>
+          </svg>
+          <span>Continue with Google Account</span>
+        </button>
+
+        <div class="relative flex py-1 items-center">
+          <div class="grow border-t border-slate-200"></div>
+          <span class="shrink mx-3 text-[11px] font-semibold text-slate-400 uppercase">Profile Details</span>
+          <div class="grow border-t border-slate-200"></div>
+        </div>
+
+        <form onsubmit="saveCustomerProfile(event)" class="space-y-3">
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+              <input type="text" id="profNameInput" required placeholder="e.g., Ali Raza" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Age *</label>
+              <input type="number" id="profAgeInput" required min="10" max="110" placeholder="e.g., 24" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-brand-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Gmail / Email Address *</label>
+            <input type="email" id="profEmailInput" required placeholde
