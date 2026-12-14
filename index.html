@@ -1,0 +1,38 @@
+create table if not exists products (
+  id bigint primary key,
+  name text,
+  category text,
+  price numeric,
+  old_price numeric,
+  image text,
+  description text
+);
+
+create table if not exists orders (
+  id text primary key,
+  customer_name text,
+  phone text,
+  city text,
+  address text,
+  product_name text,
+  quantity int,
+  total_price numeric,
+  status text,
+  created_at text
+);
+
+create table if not exists support_messages (
+  id bigint primary key,
+  sender_name text,
+  sender_email text,
+  message text,
+  created_at text
+);
+
+alter table products enable row level security;
+alter table orders enable row level security;
+alter table support_messages enable row level security;
+
+create policy "Public all products" on products for all using (true) with check (true);
+create policy "Public all orders" on orders for all using (true) with check (true);
+create policy "Public all support" on support_messages for all using (true) with check (true);
