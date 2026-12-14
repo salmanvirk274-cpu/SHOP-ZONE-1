@@ -1,35 +1,23 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Shop Zone — Online Store Pakistan</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            navy: {
-              900: '#0f172a',
-              800: '#1e293b',
-              700: '#334155',
-            },
-            brand: {
-              400: '#fb923c',
-              500: '#f97316',
-              600: '#ea580c',
-              100: '#ffedd5',
-            }
+            navy: { 900: '#0f172a', 800: '#1e293b', 700: '#334155' },
+            brand: { 400: '#fb923c', 500: '#f97316', 600: '#ea580c', 100: '#ffedd5' }
           },
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
@@ -41,47 +29,40 @@
   </script>
 
   <style>
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    body {
-      background-color: #f8fafc;
-      -webkit-tap-highlight-color: transparent;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body { background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-in {
-      animation: fadeIn 0.2s ease-out forwards;
-    }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-slide-up {
-      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
   </style>
 </head>
-<body class="text-slate-800 antialiased pb-24 selection:bg-brand-500 selection:text-white">
+<body class="text-slate-800 antialiased pb-20 selection:bg-brand-500 selection:text-white">
 
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-sm"></div>
-
-  <!-- ==================== TOP STICKY HEADER (DARK NAVY #0f172a) ==================== -->
+  <!-- TOP STICKY HEADER -->
   <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-lg">
     <div class="max-w-6xl mx-auto px-3.5 pt-3 pb-3">
-      <!-- Brand Row -->
       <div class="flex items-center justify-between gap-2.5 mb-2.5">
         <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="switchView('home')">
-          <!-- Circular Black & Gold VIP Crown Emblem (or custom uploaded logo) -->
           <div id="headerLogoContainer" class="w-11 h-11 rounded-full bg-black border-2 border-amber-400 flex items-center justify-center shadow-md shadow-amber-500/20 overflow-hidden shrink-0">
-            <!-- Rendered by JS -->
+            <svg viewBox="0 0 100 100" class="w-9 h-9">
+              <defs>
+                <linearGradient id="vipGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fde047"/>
+                  <stop offset="50%" stop-color="#eab308"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="52" r="42" fill="none" stroke="url(#vipGold)" stroke-width="3"/>
+              <path d="M26 42 L34 24 L50 36 L66 24 L74 42 Z" fill="url(#vipGold)"/>
+              <circle cx="34" cy="21" r="2.5" fill="#fef08a"/>
+              <circle cx="50" cy="18" r="3" fill="#fef08a"/>
+              <circle cx="66" cy="21" r="2.5" fill="#fef08a"/>
+              <text x="50" y="62" text-anchor="middle" fill="url(#vipGold)" font-family="Poppins, sans-serif" font-weight="800" font-size="21">VIP</text>
+              <text x="50" y="77" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="700" font-size="11">SHOP ZONE</text>
+            </svg>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
@@ -94,19 +75,17 @@
           </div>
         </div>
 
-        <!-- Quick Support & Admin Lock Buttons -->
         <div class="flex items-center gap-2 shrink-0">
           <button onclick="switchView('support')" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700/80 flex items-center justify-center text-slate-200 transition" title="Customer Support">
             <i class="fa-solid fa-headset text-sm"></i>
           </button>
-          <button onclick="openAdminGate()" class="relative w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700/80 flex items-center justify-center text-slate-300 transition" title="Owner Access">
-            <i id="headerLockIcon" class="fa-solid fa-lock text-sm text-slate-400"></i>
-            <span id="headerOrderBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-brand-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+          <button onclick="openAdminGate()" class="relative w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700/80 flex items-center justify-center text-slate-200 transition" title="Admin">
+            <i id="headerLockIcon" class="fa-solid fa-lock text-sm text-brand-400"></i>
+            <span id="headerOrderBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
           </button>
         </div>
       </div>
 
-      <!-- Search Bar -->
       <div class="relative">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
         <input
@@ -116,75 +95,49 @@
           placeholder="Search watches, earbuds, fashion..."
           class="w-full bg-navy-800 text-white placeholder-slate-400 text-sm rounded-xl pl-10 pr-9 py-2.5 border border-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
         />
-        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs p-1">
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
           <i class="fa-solid fa-circle-xmark"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <!-- MAIN CONTENT -->
   <main class="max-w-6xl mx-auto">
 
-    <!-- VIEW 1: STOREFRONT (HOME) -->
+    <!-- VIEW 1: STOREFRONT -->
     <section id="view-home" class="px-3 sm:px-4 pt-3.5 animate-fade-in">
-      <!-- Promo Banner -->
-      <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 rounded-2xl p-3.5 sm:p-4 mb-3.5 text-white border border-slate-800 shadow-sm flex items-center justify-between gap-3">
-        <div>
-          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-brand-500 text-white px-2 py-0.5 rounded-md mb-1">Free Delivery Deal</span>
-          <h2 class="font-display font-bold text-sm sm:text-base leading-snug">Order Now & Pay Cash at Your Doorstep!</h2>
-          <p class="text-[11px] text-slate-300 mt-0.5">Fast 2–4 Days Delivery Across Pakistan</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-brand-500/20 border border-brand-500/40 text-brand-400 flex items-center justify-center text-xl shrink-0">
-          <i class="fa-solid fa-truck-fast"></i>
-        </div>
-      </div>
-
-      <!-- Horizontal Category Pills -->
       <div class="mb-3.5">
-        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <!-- Populated dynamically by JS -->
-        </div>
+        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
-      <!-- Section Heading & Item Count -->
       <div class="flex items-center justify-between mb-3 px-0.5">
         <h3 id="gridHeading" class="font-display font-bold text-base sm:text-lg text-navy-900">All Products</h3>
         <span id="productCountBadge" class="text-xs font-semibold text-slate-600 bg-slate-200/80 px-2.5 py-1 rounded-full">0 items</span>
       </div>
 
-      <!-- Responsive 2-Column Mobile / 4-Column Desktop Product Grid -->
-      <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-        <!-- Product cards injected by JS -->
-      </div>
+      <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
-      <!-- Empty State -->
       <div id="emptyState" class="hidden text-center py-14 px-4 bg-white rounded-2xl border border-slate-200/80 mt-2 shadow-sm">
         <div class="w-16 h-16 rounded-full bg-brand-100 text-brand-500 flex items-center justify-center mx-auto mb-3 text-2xl">
           <i class="fa-solid fa-box-open"></i>
         </div>
         <h4 id="emptyStateTitle" class="font-display font-bold text-base text-navy-900">No products found</h4>
         <p id="emptyStateDesc" class="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">
-          Try clearing your filter or add new products from the Admin Panel.
+          Try clearing your filter or check back soon for new arrivals.
         </p>
         <div class="mt-4 flex items-center justify-center gap-2">
-          <button id="emptyResetBtn" onclick="clearSearch()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Reset Filter</button>
-          <button onclick="openAdminGate()" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-xl shadow-sm transition">
-            <i class="fa-solid fa-plus mr-1"></i> Open Admin
+          <button id="emptyResetBtn" onclick="clearSearch()" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-xl shadow-sm transition">
+            Reset Filter
           </button>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 2: MARKAZ-STYLE SPLIT-SCREEN CATEGORIES VIEW -->
+    <!-- VIEW 2: CATEGORIES SPLIT VIEW -->
     <section id="view-categories" class="hidden animate-fade-in">
       <div class="flex min-h-[calc(100vh-185px)] bg-white border-t border-slate-200">
-        <!-- Left Narrow Sidebar (~95px wide, #f1f5f9) -->
-        <aside id="markazSidebar" class="w-[95px] sm:w-36 bg-[#f1f5f9] border-r border-slate-200/90 flex flex-col shrink-0 overflow-y-auto no-scrollbar">
-          <!-- Vertical category cards injected by JS -->
-        </aside>
-
-        <!-- Right Main Area: 2-Column Grid for Selected Category -->
+        <aside id="markazSidebar" class="w-[95px] sm:w-36 bg-[#f1f5f9] border-r border-slate-200/90 flex flex-col shrink-0 overflow-y-auto no-scrollbar"></aside>
         <div class="flex-1 p-2.5 sm:p-4 bg-white overflow-y-auto">
           <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
             <div>
@@ -193,23 +146,19 @@
             </div>
             <span class="text-[10px] font-bold bg-brand-100 text-brand-600 px-2 py-0.5 rounded-md">COD</span>
           </div>
-
-          <div id="splitProductGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-            <!-- Filtered category products injected by JS -->
-          </div>
-
+          <div id="splitProductGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3"></div>
           <div id="splitEmptyState" class="hidden text-center py-12 px-2">
             <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2 text-lg">
               <i class="fa-solid fa-box-open"></i>
             </div>
             <p class="font-bold text-xs text-slate-700">No items in this category</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Add items to this category in Admin Panel.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Check other categories or search above.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 3: CUSTOMER SUPPORT -->
+    <!-- VIEW 3: SUPPORT (ONLY OFFICIAL EMAIL) -->
     <section id="view-support" class="hidden px-3 sm:px-4 pt-4 animate-fade-in max-w-xl mx-auto">
       <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
         <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
@@ -223,131 +172,1219 @@
         </div>
 
         <p class="text-xs text-slate-600 leading-relaxed">
-          Have a question about your order or delivery timeline? Contact our official customer support team via email below:
+          Have a question about your order or delivery? Reach our official support email or send a direct message below:
         </p>
 
-        <div class="space-y-2.5">
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-xl bg-navy-900 text-brand-400 flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-envelope"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="text-[11px] font-semibold text-slate-400">Official Business Email</div>
-                <a href="mailto:Shopzone822@gmail.com" class="block text-xs sm:text-sm font-bold text-navy-900 hover:text-brand-600 truncate">Shopzone822@gmail.com</a>
-              </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-navy-900 text-brand-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-envelope"></i>
             </div>
-            <button onclick="copyText('Shopzone822@gmail.com', 'Support email copied!')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-brand-500 text-xs font-bold text-navy-900 shrink-0 transition">
-              Copy
-            </button>
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold text-slate-400">Official Support Email</div>
+              <div class="text-xs sm:text-sm font-bold text-navy-900 truncate">Shopzone822@gmail.com</div>
+            </div>
           </div>
+          <button onclick="copyText('Shopzone822@gmail.com', 'Support email copied!')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-brand-500 text-xs font-bold text-navy-900 shrink-0">
+            Copy
+          </button>
         </div>
 
-        <!-- Direct Support Message Form (No Personal Phone Number Exposed) -->
-        <div class="pt-2 border-t border-slate-100">
-          <h3 class="font-display font-bold text-sm text-navy-900 mb-2 flex items-center gap-1.5">
-            <i class="fa-solid fa-paper-plane text-brand-500"></i> Send Direct Message to Support
-          </h3>
-          <form id="supportMessageForm" onsubmit="submitSupportMessage(event)" class="space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input type="text" id="suppName" required placeholder="Your Name" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-brand-500" />
-              <input type="text" id="suppOrderRef" placeholder="Order ID (Optional)" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-brand-500" />
-            </div>
-            <textarea id="suppMsgText" rows="2" required placeholder="Write your question or parcel query here..." class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:border-brand-500"></textarea>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-display font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-paper-plane text-brand-400"></i> Send Message
-            </button>
-          </form>
-        </div>
+        <form id="supportMessageForm" onsubmit="handleSupportSubmit(event)" class="space-y-3 pt-1">
+          <h3 class="font-display font-bold text-sm text-navy-900">Send Direct Message</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Your Name *</label>
+            <input type="text" id="supName" required placeholder="Enter your name" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Your Email *</label>
+            <input type="email" id="supEmail" required placeholder="you@example.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Message *</label>
+            <textarea id="supMessage" rows="3" required placeholder="Write your question or order query..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i> Send Message
+          </button>
+        </form>
 
         <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2.5">
           <i class="fa-solid fa-truck-fast text-emerald-600 mt-0.5"></i>
           <div>
-            <strong>Delivery Time:</strong> 2 to 4 working days across Pakistan via Cash on Delivery (COD). Open parcel check available where supported.
+            <strong>Delivery Time:</strong> 2 to 4 working days across Pakistan via Cash on Delivery (COD).
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 3B: CUSTOMER PROFILE (GOOGLE ACCOUNT ATTACH + NAME, AGE, EMAIL) -->
-    <section id="view-profile" class="hidden px-3 sm:px-4 pt-4 animate-fade-in max-w-xl mx-auto space-y-4">
-      <!-- Connected Google Profile Card (Shown when saved) -->
-      <div id="profileSavedCard" class="hidden bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-        <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
-          <div class="flex items-center gap-3 min-w-0">
-            <div id="profileAvatarCircle" class="w-14 h-14 rounded-full bg-navy-900 text-amber-400 font-display font-extrabold text-xl flex items-center justify-center shrink-0 border-2 border-brand-500 shadow-sm">
-              U
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <h2 id="dispProfName" class="font-display font-bold text-base text-navy-900 truncate">Customer Name</h2>
-                <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
-                  <i class="fa-brands fa-google text-[9px]"></i> Connected
-                </span>
-              </div>
-              <p id="dispProfEmail" class="text-xs text-slate-500 truncate mt-0.5">customer@gmail.com</p>
-              <p id="dispProfAge" class="text-[11px] font-semibold text-brand-600 mt-0.5">Age: --</p>
-            </div>
-          </div>
-          <button onclick="editCustomerProfile()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold shrink-0 transition">
-            <i class="fa-solid fa-pen mr-1"></i> Edit
-          </button>
-        </div>
-
-        <div id="dispProfAddressBox" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600">
-          <div class="font-bold text-navy-900 mb-0.5"><i class="fa-solid fa-location-dot text-brand-500 mr-1"></i> Default COD Delivery Address</div>
-          <p id="dispProfAddressText" class="leading-relaxed"></p>
-        </div>
-
-        <div class="flex items-center justify-between pt-1">
-          <span class="text-[11px] text-slate-400"><i class="fa-solid fa-shield-check text-emerald-500 mr-1"></i> Auto-fills checkout details</span>
-          <button onclick="disconnectCustomerProfile()" class="text-xs font-bold text-rose-600 hover:text-rose-700">
-            Disconnect Account
-          </button>
-        </div>
-      </div>
-
-      <!-- Google Attach & Profile Setup Form -->
-      <div id="profileSetupCard" class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-        <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
-          <div class="w-12 h-12 rounded-2xl bg-navy-900 text-brand-400 flex items-center justify-center text-xl shrink-0">
-            <i class="fa-solid fa-user-circle"></i>
-          </div>
-          <div>
-            <h2 class="font-display font-bold text-lg text-navy-900">My Profile</h2>
-            <p class="text-xs text-slate-500">Attach your Google account for faster COD checkout</p>
-          </div>
-        </div>
-
-        <!-- One-Tap Google Attach Button -->
-        <button type="button" onclick="quickAttachGooglePrompt()" class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-brand-400 text-navy-900 font-display font-bold text-xs sm:text-sm shadow-2xs transition flex items-center justify-center gap-2.5">
-          <svg class="w-5 h-5" viewBox="0 0 24 24">
-            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
-            <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-            <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 19.9 7.4 23 12 23z"/>
-          </svg>
-          <span>Continue with Google Account</span>
-        </button>
-
-        <div class="relative flex py-1 items-center">
-          <div class="grow border-t border-slate-200"></div>
-          <span class="shrink mx-3 text-[11px] font-semibold text-slate-400 uppercase">Profile Details</span>
-          <div class="grow border-t border-slate-200"></div>
-        </div>
-
-        <form onsubmit="saveCustomerProfile(event)" class="space-y-3">
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
-              <input type="text" id="profNameInput" required placeholder="e.g., Ali Raza" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-brand-500" />
+    <!-- VIEW 4: CUSTOMER PROFILE (GOOGLE CONNECT + NAME, AGE, GMAIL) -->
+    <section id="view-profile" class="hidden px-3 sm:px-4 pt-4 animate-fade-in max-w-xl mx-auto">
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div id="profileAvatarBox" class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center text-xl font-extrabold shrink-0">
+              <i class="fa-solid fa-user"></i>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Age *</label>
-              <input type="number" id="profAgeInput" required min="10" max="110" placeholder="e.g., 24" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-brand-500" />
+              <h2 class="font-display font-bold text-lg text-navy-900">My Profile</h2>
+              <p class="text-xs text-slate-500">Attach Google account, name, age & Gmail</p>
+            </div>
+          </div>
+          <span id="googleAttachBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">Not Attached</span>
+        </div>
+
+        <button type="button" onclick="attachGoogleAccount()" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 hover:border-brand-500 bg-slate-50 hover:bg-white text-navy-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition">
+          <i class="fa-brands fa-google text-rose-500 text-base"></i>
+          <span id="googleAttachBtnText">Attach with Google</span>
+        </button>
+
+        <form id="profileForm" onsubmit="handleSaveProfile(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+            <input type="text" id="profName" required placeholder="Enter your full name" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Age *</label>
+            <input type="number" id="profAge" min="1" max="120" required placeholder="Enter your age" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Gmail *</label>
+            <input type="email" id="profEmail" required placeholder="example@gmail.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check-circle text-brand-400"></i> Save Profile
+          </button>
+        </form>
+      </div>
+  </section>
+                                                                                              <!-- VIEW 5: ADMIN PANEL -->
+    <section id="view-admin" class="hidden px-3 sm:px-4 pt-4 animate-fade-in">
+      <div class="bg-navy-900 text-white rounded-2xl p-4 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid fa-shield-halved text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-display font-bold text-base">Shop Zone Admin</h2>
+              <span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full">Active</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">Orders, support messages, products & logo</p>
+          </div>
+        </div>
+        <button onclick="lockAdmin()" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+          <i class="fa-solid fa-lock"></i> Lock
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 bg-slate-200/80 p-1.5 rounded-2xl mb-4">
+        <button id="adminTabOrdersBtn" onclick="switchAdminTab('orders')" class="py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 bg-white text-navy-900 shadow-sm transition">
+          <i class="fa-solid fa-bag-shopping text-brand-500"></i>
+          <span>Orders</span>
+          <span id="adminOrdersCount" class="bg-brand-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button id="adminTabMessagesBtn" onclick="switchAdminTab('messages')" class="py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 text-slate-600 hover:text-navy-900 transition">
+          <i class="fa-solid fa-envelope-open-text text-navy-700"></i>
+          <span>Messages</span>
+          <span id="adminMessagesCount" class="bg-slate-700 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button id="adminTabProductsBtn" onclick="switchAdminTab('products')" class="py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 text-slate-600 hover:text-navy-900 transition">
+          <i class="fa-solid fa-boxes-stacked text-navy-700"></i>
+          <span>Products</span>
+        </button>
+      </div>
+
+      <div id="admin-orders-panel" class="space-y-3"></div>
+      <div id="admin-messages-panel" class="hidden space-y-3"></div>
+
+      <div id="admin-products-panel" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="adminLogoPreview" class="w-12 h-12 rounded-full bg-black border-2 border-amber-400 flex items-center justify-center overflow-hidden shrink-0">
+              <i class="fa-solid fa-crown text-amber-400"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-display font-bold text-sm text-navy-900 truncate">Change Store Logo</h3>
+              <p class="text-[11px] text-slate-500 truncate">Upload logo from gallery</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label class="cursor-pointer px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-amber-400 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-image"></i> From Gallery
+              <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+            </label>
+            <button id="resetLogoBtn" onclick="resetCustomLogo()" class="hidden px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold" title="Reset Default Logo">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm">
+          <h3 class="font-display font-bold text-base text-navy-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-circle-plus text-brand-500"></i> Add New Product
+          </h3>
+          <form id="addProductForm" onsubmit="handleAddProduct(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Product Photo *</label>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <label class="flex-1 cursor-pointer border-2 border-dashed border-brand-400 hover:border-brand-500 bg-brand-100/40 hover:bg-brand-100/70 rounded-2xl p-3.5 flex flex-col items-center justify-center text-center transition">
+                  <div class="w-10 h-10 rounded-full bg-brand-500 text-white flex items-center justify-center mb-1.5 shadow-sm">
+                    <i class="fa-solid fa-images text-base"></i>
+                  </div>
+                  <span class="text-xs font-extrabold text-navy-900">Select Photo from Gallery</span>
+                  <span class="text-[11px] text-slate-500 mt-0.5">Tap to choose photo from phone</span>
+                  <input type="file" id="newProdGalleryInput" accept="image/*" onchange="handleGalleryPhotoSelect(event)" class="hidden" />
+                </label>
+
+                <div id="galleryPreviewBox" class="hidden sm:w-28 h-24 rounded-2xl border border-slate-200 bg-slate-50 relative overflow-hidden shrink-0 flex items-center justify-center">
+                  <img id="galleryPreviewImg" src="" alt="Preview" class="w-full h-full object-cover" />
+                  <button type="button" onclick="clearGalleryPhoto()" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center shadow">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-2">
+                <input type="url" id="newProdImage" placeholder="Or paste image URL (optional if gallery photo selected)" class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs focus:bg-white focus:outline-none focus:border-brand-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Product Name *</label>
+              <input type="text" id="newProdName" required placeholder="e.g., Ultra Smart Watch Series 9" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+                <select id="newProdCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-brand-500">
+                  <option value="Electronics">Electronics</option>
+                  <option value="Fashion">Fashion</option>
+                  <option value="Home & Kitchen">Home & Kitchen</option>
+                  <option value="Beauty">Beauty</option>
+                  <option value="Accessories">Accessories</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Price (PKR) *</label>
+                <input type="number" id="newProdPrice" required min="1" placeholder="2499" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Old Price (PKR)</label>
+                <input type="number" id="newProdOldPrice" min="0" placeholder="3999" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Short Description</label>
+              <textarea id="newProdDesc" rows="2" placeholder="Key features, battery life, material, COD details..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-brand-500"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i> Publish Product to Store
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <h3 class="font-display font-bold text-sm text-navy-900 mb-3">Store Inventory (<span id="adminInventoryCount">0</span>)</h3>
+          <div id="adminProductList" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR (4 TABS) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+    <div class="max-w-6xl mx-auto grid grid-cols-4 h-16">
+      <button id="nav-home" onclick="switchView('home')" class="flex flex-col items-center justify-center gap-1 text-brand-500 font-semibold transition">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[11px]">Home</span>
+      </button>
+      <button id="nav-categories" onclick="switchView('categories')" class="flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-navy-900 font-medium transition">
+        <i class="fa-solid fa-layer-group text-base"></i>
+        <span class="text-[11px]">Categories</span>
+      </button>
+      <button id="nav-support" onclick="switchView('support')" class="flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-navy-900 font-medium transition">
+        <i class="fa-solid fa-headset text-base"></i>
+        <span class="text-[11px]">Support</span>
+      </button>
+      <button id="nav-profile" onclick="switchView('profile')" class="flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-navy-900 font-medium transition">
+        <i class="fa-solid fa-user text-base"></i>
+        <span class="text-[11px]">Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ORDER MODAL -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-navy-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl animate-fade-in">
+      <div class="sticky top-0 bg-white/95 backdrop-blur px-5 py-3.5 border-b border-slate-100 flex items-center justify-between z-10">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-100 px-2.5 py-1 rounded-full">
+          Cash on Delivery • Pakistan
+        </span>
+        <button onclick="closeOrderModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex gap-3.5 items-center bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+          <img id="modalProdImg" src="" alt="" class="w-20 h-20 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <span id="modalProdCat" class="text-[11px] font-semibold text-brand-600"></span>
+            <h3 id="modalProdName" class="font-display font-bold text-sm sm:text-base text-navy-900 leading-snug line-clamp-2"></h3>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="modalProdPrice" class="font-extrabold text-base text-navy-900"></span>
+              <span id="modalProdOldPrice" class="text-xs text-slate-400 line-through"></span>
+            </div>
+          </div>
+        </div>
+
+        <p id="modalProdDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+
+        <form id="codOrderForm" onsubmit="handlePlaceOrder(event)" class="space-y-3 pt-1">
+          <h4 class="font-display font-bold text-sm text-navy-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-truck text-brand-500"></i> Delivery Details (COD)
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+              <input type="text" id="custName" required placeholder="e.g., Saud Virk" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
+              <input type="tel" id="custPhone" required placeholder="03XX-XXXXXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-brand-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">City *</label>
+              <input type="text" id="custCity" required placeholder="e.g., Hasilpur, Bahawalpur, Lahore" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity</label>
+              <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden h-[38px]">
+                <button type="button" onclick="changeQty(-1)" class="w-10 h-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">-</button>
+                <input type="number" id="orderQty" value="1" min="1" readonly class="w-full text-center text-sm font-bold text-navy-900 focus:outline-none" />
+                <button type="button" onclick="changeQty(1)" class="w-10 h-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">+</button>
+              </div>
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Gmail / Email Address *</label>
-            <input type="email" id="profEmailInput" required placeholde
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Complete Delivery Address *</label>
+            <textarea id="custAddress" rows="2" required placeholder="House/street, village/chak or sector, landmark..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-brand-500"></textarea>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-amber-900 font-medium">Total Payable (Cash on Delivery)</div>
+              <div class="text-[11px] text-amber-700">Free / standard COD across Pakistan</div>
+            </div>
+            <div id="modalTotalPrice" class="font-display font-extrabold text-lg text-navy-900">Rs. 0</div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-display font-bold text-sm shadow-lg shadow-brand-500/25 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check-circle"></i> Confirm Cash on Delivery Order
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PASSCODE MODAL -->
+  <div id="adminGateModal" class="hidden fixed inset-0 z-50 bg-navy-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-navy-900 text-brand-400 flex items-center justify-center mx-auto mb-3 text-xl">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h3 class="font-display font-bold text-lg text-center text-navy-900">Admin Access</h3>
+      <p class="text-xs text-slate-500 text-center mt-1">Enter passcode to continue</p>
+
+      <form onsubmit="verifyAdminPasscode(event)" class="mt-4 space-y-3">
+        <input
+          type="password"
+          id="adminPassInput"
+          required
+          placeholder="Passcode"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-center tracking-widest focus:outline-none focus:border-brand-500"
+        />
+        <p id="adminPassError" class="hidden text-xs text-rose-600 font-semibold text-center">
+          Invalid passcode.
+        </p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeAdminGate()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs transition">
+            Unlock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-navy-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-slate-700 flex items-center gap-2 animate-fade-in">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMsg">Done</span>
+  </div>
+    <script>
+    // ==================== SUPABASE CONFIG ====================
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const supabaseClient = (SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const ADMIN_PASSCODE = "virk194";
+    const STORAGE_KEYS = {
+      PRODUCTS: "shopzone_pk_products_v1",
+      ORDERS: "shopzone_pk_orders_v1",
+      MESSAGES: "shopzone_pk_messages_v1",
+      PROFILE: "shopzone_pk_profile_v1",
+      ADMIN_AUTH: "shopzone_pk_admin_auth_v1",
+      LOGO: "shopzone_pk_custom_logo_v1",
+    };
+
+    const CATEGORIES = [
+      { name: "All", icon: "fa-border-all" },
+      { name: "Electronics", icon: "fa-bolt" },
+      { name: "Fashion", icon: "fa-shirt" },
+      { name: "Home & Kitchen", icon: "fa-couch" },
+      { name: "Beauty", icon: "fa-sparkles" },
+      { name: "Accessories", icon: "fa-watch" },
+    ];
+
+    const DEFAULT_PRODUCTS = [];
+    const DEFAULT_ORDERS = [];
+
+    function loadState(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        return JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveState(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        if (key === STORAGE_KEYS.PRODUCTS) {
+          showToast("Storage full! Try a smaller image or URL.");
+        }
+      }
+    }
+
+    let products = loadState(STORAGE_KEYS.PRODUCTS, DEFAULT_PRODUCTS);
+    let orders = loadState(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS);
+    let supportMessages = loadState(STORAGE_KEYS.MESSAGES, []);
+    let customerProfile = loadState(STORAGE_KEYS.PROFILE, { name: "", age: "", email: "", googleAttached: false });
+    let isAdminUnlocked = sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === "true";
+    let customLogoData = localStorage.getItem(STORAGE_KEYS.LOGO) || "";
+
+    let selectedCategory = "All";
+    let splitSelectedCategory = "All";
+    let searchQuery = "";
+    let activeOrderProduct = null;
+    let uploadedGalleryDataUrl = "";
+
+    async function syncFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data: pData } = await supabaseClient.from("products").select("*").order("id", { ascending: false });
+        if (pData && pData.length) {
+          products = pData.map(p => ({
+            id: p.id,
+            name: p.name,
+            category: p.category,
+            price: Number(p.price),
+            oldPrice: Number(p.old_price || 0),
+            image: p.image,
+            description: p.description || ""
+          }));
+          saveState(STORAGE_KEYS.PRODUCTS, products);
+        }
+        const { data: oData } = await supabaseClient.from("orders").select("*").order("id", { ascending: false });
+        if (oData) {
+          orders = oData.map(o => ({
+            id: o.id,
+            customerName: o.customer_name,
+            phone: o.phone,
+            city: o.city,
+            address: o.address,
+            productName: o.product_name,
+            quantity: o.quantity,
+            totalPrice: Number(o.total_price),
+            status: o.status,
+            createdAt: o.created_at
+          }));
+          saveState(STORAGE_KEYS.ORDERS, orders);
+        }
+        const { data: mData } = await supabaseClient.from("support_messages").select("*").order("id", { ascending: false });
+        if (mData) {
+          supportMessages = mData.map(m => ({
+            id: m.id,
+            senderName: m.sender_name,
+            senderEmail: m.sender_email,
+            message: m.message,
+            createdAt: m.created_at
+          }));
+          saveState(STORAGE_KEYS.MESSAGES, supportMessages);
+        }
+        renderStorefront();
+        renderSplitCategories();
+        updateBadges();
+        if (isAdminUnlocked) {
+          renderAdminOrders();
+          renderAdminMessages();
+          renderAdminProductList();
+        }
+      } catch (err) {
+        console.warn("Supabase sync skipped:", err);
+      }
+    }
+
+    function formatPKR(amount) {
+      return "Rs. " + Number(amount || 0).toLocaleString("en-PK");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 2600);
+    }
+
+    function copyText(text, msg) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast(msg);
+    }
+
+    function applyStoreLogo() {
+      const headerBox = document.getElementById("headerLogoContainer");
+      const adminPreview = document.getElementById("adminLogoPreview");
+      const resetBtn = document.getElementById("resetLogoBtn");
+
+      if (customLogoData) {
+        headerBox.innerHTML = `<img src="${customLogoData}" alt="Shop Zone Logo" class="w-full h-full object-cover" />`;
+        if (adminPreview) adminPreview.innerHTML = `<img src="${customLogoData}" alt="Logo Preview" class="w-full h-full object-cover" />`;
+        if (resetBtn) resetBtn.classList.remove("hidden");
+      } else {
+        headerBox.innerHTML = `
+          <svg viewBox="0 0 100 100" class="w-9 h-9">
+            <defs>
+              <linearGradient id="vipGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="50%" stop-color="#eab308"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="52" r="42" fill="none" stroke="url(#vipGold)" stroke-width="3"/>
+            <path d="M26 42 L34 24 L50 36 L66 24 L74 42 Z" fill="url(#vipGold)"/>
+            <circle cx="34" cy="21" r="2.5" fill="#fef08a"/>
+            <circle cx="50" cy="18" r="3" fill="#fef08a"/>
+            <circle cx="66" cy="21" r="2.5" fill="#fef08a"/>
+            <text x="50" y="62" text-anchor="middle" fill="url(#vipGold)" font-family="Poppins, sans-serif" font-weight="800" font-size="21">VIP</text>
+            <text x="50" y="77" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="700" font-size="11">SHOP ZONE</text>
+          </svg>`;
+        if (adminPreview) adminPreview.innerHTML = `<i class="fa-solid fa-crown text-amber-400"></i>`;
+        if (resetBtn) resetBtn.classList.add("hidden");
+      }
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        customLogoData = e.target.result;
+        try {
+          localStorage.setItem(STORAGE_KEYS.LOGO, customLogoData);
+          applyStoreLogo();
+          showToast("Store logo updated!");
+        } catch {
+          showToast("Image too large. Choose a smaller image.");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCustomLogo() {
+      customLogoData = "";
+      localStorage.removeItem(STORAGE_KEYS.LOGO);
+      applyStoreLogo();
+      showToast("Default logo restored.");
+    }
+
+    function switchView(viewName) {
+      if (viewName === "admin" && !isAdminUnlocked) {
+        openAdminGate();
+        return;
+      }
+
+      ["home", "categories", "support", "profile", "admin"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+      });
+
+      ["home", "categories", "support", "profile"].forEach(tab => {
+        const el = document.getElementById(`nav-${tab}`);
+        if (!el) return;
+        if (tab === viewName) {
+          el.classList.remove("text-slate-500", "font-medium");
+          el.classList.add("text-brand-500", "font-semibold");
+        } else {
+          el.classList.remove("text-brand-500", "font-semibold");
+          el.classList.add("text-slate-500", "font-medium");
+        }
+      });
+
+      if (viewName === "categories") renderSplitCategories();
+      if (viewName === "profile") renderProfileForm();
+      if (viewName === "admin") {
+        renderAdminOrders();
+        renderAdminMessages();
+        renderAdminProductList();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById("categoryPills");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = selectedCategory === cat.name;
+        return `
+          <button
+            onclick="selectCategory('${cat.name}')"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition shrink-0 ${
+              active
+                ? "bg-brand-500 text-white shadow-sm shadow-brand-500/30"
+                : "bg-white text-slate-700 border border-slate-200/90 hover:border-brand-400"
+            }"
+          >
+            <i class="fa-solid ${cat.icon} text-[11px]"></i>
+            <span>${cat.name}</span>
+          </button>`;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryPills();
+      renderStorefront();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !searchQuery);
+      renderStorefront();
+      if (!document.getElementById("view-categories").classList.contains("hidden")) {
+        renderSplitCategories();
+      }
+    }
+
+    function clearSearch() {
+      searchQuery = "";
+      selectedCategory = "All";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      renderCategoryPills();
+      renderStorefront();
+    }
+
+    function getFilteredProducts(catFilter = selectedCategory) {
+      return products.filter(p => {
+        const matchesCat = catFilter === "All" || p.category === catFilter;
+        const matchesSearch = !searchQuery ||
+          p.name.toLowerCase().includes(searchQuery) ||
+          p.category.toLowerCase().includes(searchQuery) ||
+          (p.description && p.description.toLowerCase().includes(searchQuery));
+        return matchesCat && matchesSearch;
+      });
+    }
+
+    function buildProductCard(p, compact = false) {
+      const discount = p.oldPrice && p.oldPrice > p.price
+        ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100)
+        : 0;
+
+      return `
+        <article onclick="openOrderModal(${p.id})" class="group bg-white rounded-2xl border border-slate-200/80 hover:border-brand-400 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col cursor-pointer">
+          <div class="relative ${compact ? "aspect-square" : "aspect-[4/3]"} bg-slate-100 overflow-hidden">
+            <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://placehold.co/600x450/0f172a/f97316?text=Shop+Zone'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            ${discount > 0 ? `<span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow-xs">-${discount}%</span>` : ""}
+          </div>
+          <div class="${compact ? "p-2.5" : "p-3"} flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wide text-brand-600">${p.category}</span>
+              <h4 class="font-display font-bold ${compact ? "text-xs" : "text-xs sm:text-sm"} text-navy-900 leading-snug line-clamp-2 mt-0.5">${p.name}</h4>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-1">
+              <div class="min-w-0">
+                <div class="font-extrabold ${compact ? "text-xs" : "text-sm"} text-navy-900 truncate">${formatPKR(p.price)}</div>
+                ${p.oldPrice ? `<div class="text-[10px] text-slate-400 line-through">${formatPKR(p.oldPrice)}</div>` : ""}
+              </div>
+              <button type="button" class="${compact ? "px-2 py-1.5 text-[10px]" : "px-2.5 py-1.5 text-[11px]"} rounded-xl bg-brand-500 group-hover:bg-brand-600 text-white font-bold shrink-0 transition">
+                Order Now
+              </button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderStorefront() {
+      const filtered = getFilteredProducts(selectedCategory);
+      const grid = document.getElementById("productGrid");
+      const empty = document.getElementById("emptyState");
+      const heading = document.getElementById("gridHeading");
+      const badge = document.getElementById("productCountBadge");
+
+      heading.textContent = searchQuery
+        ? `Results for "${searchQuery}"`
+        : (selectedCategory === "All" ? "All Products" : selectedCategory);
+      badge.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        const titleEl = document.getElementById("emptyStateTitle");
+        const descEl = document.getElementById("emptyStateDesc");
+        const resetBtn = document.getElementById("emptyResetBtn");
+        if (products.length === 0) {
+          titleEl.textContent = "Store is getting ready";
+          descEl.textContent = "New products will appear here soon.";
+          resetBtn.classList.add("hidden");
+        } else {
+          titleEl.textContent = "No products found";
+          descEl.textContent = "Try clearing your search or category filter.";
+          resetBtn.classList.remove("hidden");
+        }
+      } else {
+        empty.classList.add("hidden");
+        grid.innerHTML = filtered.map(p => buildProductCard(p, false)).join("");
+      }
+    }
+
+    function renderSplitCategories() {
+      const sidebar = document.getElementById("markazSidebar");
+      sidebar.innerHTML = CATEGORIES.map(cat => {
+        const isSelected = splitSelectedCategory === cat.name;
+        const count = cat.name === "All" ? products.length : products.filter(p => p.category === cat.name).length;
+        return `
+          <button
+            onclick="selectSplitCategory('${cat.name}')"
+            class="w-full py-3 px-2 flex flex-col items-center justify-center gap-1 border-b border-slate-200/70 transition relative ${
+              isSelected ? "bg-white text-brand-600 font-bold" : "text-slate-600 hover:bg-white/60 font-medium"
+            }"
+          >
+            ${isSelected ? `<span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-brand-500"></span>` : ""}
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center ${
+              isSelected ? "bg-brand-100 text-brand-600" : "bg-white text-slate-600 shadow-2xs"
+            }">
+              <i class="fa-solid ${cat.icon} text-sm"></i>
+            </div>
+            <span class="text-[11px] leading-tight text-center line-clamp-2">${cat.name}</span>
+            <span class="text-[9px] text-slate-400">(${count})</span>
+          </button>`;
+      }).join("");
+
+      const items = getFilteredProducts(splitSelectedCategory);
+      document.getElementById("splitCatTitle").textContent = splitSelectedCategory;
+      document.getElementById("splitCatCount").textContent = `${items.length} ${items.length === 1 ? "product" : "products"}`;
+
+      const splitGrid = document.getElementById("splitProductGrid");
+      const splitEmpty = document.getElementById("splitEmptyState");
+
+      if (items.length === 0) {
+        splitGrid.innerHTML = "";
+        splitEmpty.classList.remove("hidden");
+      } else {
+        splitEmpty.classList.add("hidden");
+        splitGrid.innerHTML = items.map(p => buildProductCard(p, true)).join("");
+      }
+    }
+
+    function selectSplitCategory(cat) {
+      splitSelectedCategory = cat;
+      renderSplitCategories();
+    }
+
+    function renderProfileForm() {
+      document.getElementById("profName").value = customerProfile.name || "";
+      document.getElementById("profAge").value = customerProfile.age || "";
+      document.getElementById("profEmail").value = customerProfile.email || "";
+      updateGoogleBadge();
+    }
+
+    function updateGoogleBadge() {
+      const badge = document.getElementById("googleAttachBadge");
+      const btnText = document.getElementById("googleAttachBtnText");
+      if (customerProfile.googleAttached) {
+        badge.textContent = "Google Attached";
+        badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700";
+        btnText.textContent = customerProfile.email ? `Attached: ${customerProfile.email}` : "Google Account Attached";
+      } else {
+        badge.textContent = "Not Attached";
+        badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500";
+        btnText.textContent = "Attach with Google";
+      }
+    }
+
+    function attachGoogleAccount() {
+      const currentEmail = document.getElementById("profEmail").value.trim() || customerProfile.email;
+      customerProfile.googleAttached = true;
+      if (currentEmail) customerProfile.email = currentEmail;
+      saveState(STORAGE_KEYS.PROFILE, customerProfile);
+      updateGoogleBadge();
+      showToast("Google account attached!");
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+      customerProfile = {
+        name: document.getElementById("profName").value.trim(),
+        age: document.getElementById("profAge").value.trim(),
+        email: document.getElementById("profEmail").value.trim(),
+        googleAttached: customerProfile.googleAttached || true,
+      };
+      saveState(STORAGE_KEYS.PROFILE, customerProfile);
+      updateGoogleBadge();
+      showToast("Profile saved!");
+    }
+
+    async function handleSupportSubmit(e) {
+      e.preventDefault();
+      const msgObj = {
+        id: Date.now(),
+        senderName: document.getElementById("supName").value.trim(),
+        senderEmail: document.getElementById("supEmail").value.trim(),
+        message: document.getElementById("supMessage").value.trim(),
+        createdAt: new Date().toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" }),
+      };
+
+      supportMessages.unshift(msgObj);
+      saveState(STORAGE_KEYS.MESSAGES, supportMessages);
+      updateBadges();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("support_messages").insert([{
+            id: msgObj.id,
+            sender_name: msgObj.senderName,
+            sender_email: msgObj.senderEmail,
+            message: msgObj.message,
+            created_at: msgObj.createdAt
+          }]);
+        } catch (err) {
+          console.warn("Supabase support insert error:", err);
+        }
+      }
+
+      document.getElementById("supportMessageForm").reset();
+      showToast("Message sent!");
+    }
+
+    function openOrderModal(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+      activeOrderProduct = prod;
+
+      document.getElementById("modalProdImg").src = prod.image;
+      document.getElementById("modalProdImg").onerror = function() {
+        this.src = "https://placehold.co/600x450/0f172a/f97316?text=Shop+Zone";
+      };
+      document.getElementById("modalProdCat").textContent = prod.category;
+      document.getElementById("modalProdName").textContent = prod.name;
+      document.getElementById("modalProdPrice").textContent = formatPKR(prod.price);
+      const oldEl = document.getElementById("modalProdOldPrice");
+      if (prod.oldPrice) {
+        oldEl.textContent = formatPKR(prod.oldPrice);
+        oldEl.classList.remove("hidden");
+      } else {
+        oldEl.classList.add("hidden");
+      }
+      document.getElementById("modalProdDesc").textContent = prod.description || "Cash on Delivery available across Pakistan.";
+      document.      document.getElementById("modalProdDesc").textContent = prod.description || "Cash on Delivery available across Pakistan.";
+      document.getElementById("orderQty").value = 1;
+      if (customerProfile.name && !document.getElementById("custName").value) {
+        document.getElementById("custName").value = customerProfile.name;
+      }
+      updateModalTotal();
+
+      document.getElementById("orderModal").classList.remove("hidden");
+    }
+
+    function closeOrderModal() {
+      document.getElementById("orderModal").classList.add("hidden");
+      activeOrderProduct = null;
+    }
+
+    function changeQty(delta) {
+      const input = document.getElementById("orderQty");
+      const next = Math.max(1, (parseInt(input.value, 10) || 1) + delta);
+      input.value = next;
+      updateModalTotal();
+    }
+
+    function updateModalTotal() {
+      if (!activeOrderProduct) return;
+      const qty = parseInt(document.getElementById("orderQty").value, 10) || 1;
+      document.getElementById("modalTotalPrice").textContent = formatPKR(activeOrderProduct.price * qty);
+    }
+
+    async function handlePlaceOrder(e) {
+      e.preventDefault();
+      if (!activeOrderProduct) return;
+
+      const qty = parseInt(document.getElementById("orderQty").value, 10) || 1;
+      const total = activeOrderProduct.price * qty;
+
+      const newOrder = {
+        id: "SZ-" + Math.floor(100000 + Math.random() * 900000),
+        customerName: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        city: document.getElementById("custCity").value.trim(),
+        address: document.getElementById("custAddress").value.trim(),
+        productName: activeOrderProduct.name,
+        quantity: qty,
+        totalPrice: total,
+        status: "Pending",
+        createdAt: new Date().toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" }),
+      };
+
+      orders.unshift(newOrder);
+      saveState(STORAGE_KEYS.ORDERS, orders);
+      updateBadges();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("orders").insert([{
+            id: newOrder.id,
+            customer_name: newOrder.customerName,
+            phone: newOrder.phone,
+            city: newOrder.city,
+            address: newOrder.address,
+            product_name: newOrder.productName,
+            quantity: newOrder.quantity,
+            total_price: newOrder.totalPrice,
+            status: newOrder.status,
+            created_at: newOrder.createdAt
+          }]);
+        } catch (err) {
+          console.warn("Supabase order insert error:", err);
+        }
+      }
+
+      document.getElementById("codOrderForm").reset();
+      closeOrderModal();
+      showToast(`Order ${newOrder.id} placed!`);
+    }
+
+    function openAdminGate() {
+      if (isAdminUnlocked) {
+        switchView("admin");
+        return;
+      }
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("adminPassError").classList.add("hidden");
+      document.getElementById("adminGateModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("adminPassInput").focus(), 100);
+    }
+
+    function closeAdminGate() {
+      document.getElementById("adminGateModal").classList.add("hidden");
+    }
+
+    function verifyAdminPasscode(e) {
+      e.preventDefault();
+      const input = document.getElementById("adminPassInput").value.trim();
+      if (input === ADMIN_PASSCODE) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, "true");
+        closeAdminGate();
+        updateBadges();
+        switchView("admin");
+        showToast("Admin unlocked");
+      } else {
+        document.getElementById("adminPassError").classList.remove("hidden");
+      }
+    }
+
+    function lockAdmin() {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+      updateBadges();
+      switchView("home");
+      showToast("Admin locked");
+    }
+
+    function switchAdminTab(tab) {
+      const ordersBtn = document.getElementById("adminTabOrdersBtn");
+      const msgBtn = document.getElementById("adminTabMessagesBtn");
+      const prodBtn = document.getElementById("adminTabProductsBtn");
+
+      const activeCls = "py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 bg-white text-navy-900 shadow-sm transition";
+      const inactiveCls = "py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 text-slate-600 hover:text-navy-900 transition";
+
+      ordersBtn.className = tab === "orders" ? activeCls : inactiveCls;
+      msgBtn.className = tab === "messages" ? activeCls : inactiveCls;
+      prodBtn.className = tab === "products" ? activeCls : inactiveCls;
+
+      document.getElementById("admin-orders-panel").classList.toggle("hidden", tab !== "orders");
+      document.getElementById("admin-messages-panel").classList.toggle("hidden", tab !== "messages");
+      document.getElementById("admin-products-panel").classList.toggle("hidden", tab !== "products");
+    }
+
+    function updateBadges() {
+      const pendingCount = orders.filter(o => o.status === "Pending").length;
+      document.getElementById("adminOrdersCount").textContent = pendingCount;
+      document.getElementById("adminMessagesCount").textContent = supportMessages.length;
+
+      const headerBadge = document.getElementById("headerOrderBadge");
+      const lockIcon = document.getElementById("headerLockIcon");
+      if (isAdminUnlocked) {
+        lockIcon.className = "fa-solid fa-lock-open text-sm text-emerald-400";
+        headerBadge.textContent = pendingCount + supportMessages.length;
+        headerBadge.classList.toggle("hidden", (pendingCount + supportMessages.length) === 0);
+      } else {
+        lockIcon.className = "fa-solid fa-lock text-sm text-brand-400";
+        headerBadge.classList.add("hidden");
+      }
+    }
+
+    function renderAdminOrders() {
+      const container = document.getElementById("admin-orders-panel");
+      updateBadges();
+
+      if (orders.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+            <i class="fa-solid fa-inbox text-3xl text-slate-300 mb-2"></i>
+            <p class="font-bold text-sm text-navy-900">No orders yet</p>
+            <p class="text-xs text-slate-500 mt-0.5">Customer COD orders will appear here.</p>
+          </div>`;
+        return;
+      }
+
+      const statusColors = {
+        Pending: "bg-amber-100 text-amber-800 border-amber-300",
+        Confirmed: "bg-sky-100 text-sky-800 border-sky-300",
+        Delivered: "bg-emerald-100 text-emerald-800 border-emerald-300",
+      };
+
+      container.innerHTML = orders.map(o => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-xs font-extrabold text-navy-900">#${o.id}</span>
+              <span class="text-[11px] text-slate-400 ml-1.5">${o.createdAt}</span>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${statusColors[o.status] || statusColors.Pending}">${o.status}</span>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-2.5 text-xs space-y-1">
+            <div class="font-bold text-navy-900">${o.productName} <span class="text-brand-600">× ${o.quantity}</span></div>
+            <div class="font-extrabold text-sm text-navy-900">Total COD: ${formatPKR(o.totalPrice)}</div>
+          </div>
+
+          <div class="text-xs text-slate-600 space-y-0.5">
+            <div><strong class="text-slate-800">Customer:</strong> ${o.customerName} (${o.phone})</div>
+            <div><strong class="text-slate-800">City:</strong> ${o.city}</div>
+            <div><strong class="text-slate-800">Address:</strong> ${o.address}</div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <select onchange="updateOrderStatus('${o.id}', this.value)" class="rounded-xl border border-slate-300 text-xs font-bold px-2.5 py-1.5 bg-white text-navy-900 focus:outline-none focus:border-brand-500">
+              <option value="Pending" ${o.status === "Pending" ? "selected" : ""}>Pending</option>
+              <option value="Confirmed" ${o.status === "Confirmed" ? "selected" : ""}>Confirmed</option>
+              <option value="Delivered" ${o.status === "Delivered" ? "selected" : ""}>Delivered</option>
+            </select>
+            <button onclick="deleteOrder('${o.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+              <i class="fa-solid fa-trash-can mr-1"></i> Delete
+            </button>
+          </div>
+        </div>`).join("");
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      orders = orders.map(o => o.id === orderId ? { ...o, status } : o);
+      saveState(STORAGE_KEYS.ORDERS, orders);
+      renderAdminOrders();
+      if (supabaseClient) {
+        try { await supabaseClient.from("orders").update({ status }).eq("id", orderId); } catch {}
+      }
+      showToast(`Order marked ${status}`);
+    }
+
+    async function deleteOrder(orderId) {
+      orders = orders.filter(o => o.id !== orderId);
+      saveState(STORAGE_KEYS.ORDERS, orders);
+      renderAdminOrders();
+      if (supabaseClient) {
+        try { await supabaseClient.from("orders").delete().eq("id", orderId); } catch {}
+      }
+      showToast("Order removed");
+    }
+
+    function renderAdminMessages() {
+      const container = document.getElementById("admin-messages-panel");
+      updateBadges();
+
+      if (supportMessages.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+            <i class="fa-solid fa-envelope-open text-3xl text-slate-300 mb-2"></i>
+            <p class="font-bold text-sm text-navy-900">No support messages yet</p>
+            <p class="text-xs text-slate-500 mt-0.5">Messages from the Support page will show here.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = supportMessages.map(m => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-navy-900">${m.senderName}</div>
+              <div class="text-xs text-brand-600 font-medium">${m.senderEmail}</div>
+            </div>
+            <span class="text-[11px] text-slate-400">${m.createdAt}</span>
+          </div>
+          <p class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl leading-relaxed">${m.message}</p>
+          <div class="flex justify-end">
+            <button onclick="deleteMessage(${m.id})" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+              <i class="fa-solid fa-trash-can mr-1"></i> Delete
+            </button>
+          </div>
+        </div>`).join("");
+    }
+
+    async function deleteMessage(id) {
+      supportMessages = supportMessages.filter(m => m.id !== id);
+      saveState(STORAGE_KEYS.MESSAGES, supportMessages);
+      renderAdminMessages();
+      if (supabaseClient) {
+        try { await supabaseClient.from("support_messages").delete().eq("id", id); } catch {}
+      }
+      showToast("Message removed");
+    }
+
+    function handleGalleryPhotoSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedGalleryDataUrl = e.target.result;
+        document.getElementById("galleryPreviewImg").src = uploadedGalleryDataUrl;
+        document.getElementById("galleryPreviewBox").classList.remove("hidden");
+        document.getElementById("newProdImage").value = "";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearGalleryPhoto() {
+      uploadedGalleryDataUrl = "";
+      document.getElementById("newProdGalleryInput").value = "";
+      document.getElementById("galleryPreviewImg").src = "";
+      document.getElementById("galleryPreviewBox").classList.add("hidden");
+    }
+
+    async function handleAddProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById("newProdName").value.trim();
+      const category = document.getElementById("newProdCategory").value;
+      const price = Number(document.getElementById("newProdPrice").value);
+      const oldPrice = Number(document.getElementById("newProdOldPrice").value) || 0;
+      const urlInput = document.getElementById("newProdImage").value.trim();
+      const description = document.getElementById("newProdDesc").value.trim();
+
+      const finalImage = uploadedGalleryDataUrl || urlInput || "https://placehold.co/600x450/0f172a/f97316?text=Shop+Zone";
+
+      const newProd = {
+        id: Date.now(),
+        name,
+        category,
+        price,
+        oldPrice,
+        image: finalImage,
+        description: description || "Cash on Delivery available across Pakistan.",
+      };
+
+      products.unshift(newProd);
+      saveState(STORAGE_KEYS.PRODUCTS, products);
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("products").insert([{
+            id: newProd.id,
+            name: newProd.name,
+            category: newProd.category,
+            price: newProd.price,
+            old_price: newProd.oldPrice,
+            image: newProd.image,
+            description: newProd.description
+          }]);
+        } catch (err) {
+          console.warn("Supabase product insert error:", err);
+        }
+      }
+
+      document.getElementById("addProductForm").reset();
+      clearGalleryPhoto();
+      renderStorefront();
+      renderSplitCategories();
+      renderAdminProductList();
+      showToast("Product published!");
+    }
+
+    function renderAdminProductList() {
+      const list = document.getElementById("adminProductList");
+      document.getElementById("adminInventoryCount").textContent = products.length;
+
+      if (products.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No products in inventory yet.</p>`;
+        return;
+      }
+
+      list.innerHTML = products.map(p => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/100x100/0f172a/f97316?text=SZ'" class="w-12 h-12 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0" />
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm text-navy-900 truncate">${p.name}</div>
+              <div class="text-[11px] text-slate-500">${p.category} • <strong class="text-navy-900">${formatPKR(p.price)}</strong></div>
+            </div>
+          </div>
+          <button onclick="deleteProduct(${p.id})" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold shrink-0 transition">
+            Delete
+          </button>
+        </div>`).join("");
+    }
+
+    async function deleteProduct(prodId) {
+      products = products.filter(p => p.id !== prodId);
+      saveState(STORAGE_KEYS.PRODUCTS, products);
+      renderStorefront();
+      renderSplitCategories();
+      renderAdminProductList();
+      if (supabaseClient) {
+        try { await supabaseClient.from("products").delete().eq("id", prodId); } catch {}
+      }
+      showToast("Product deleted");
+    }
+
+    applyStoreLogo();
+    renderCategoryPills();
+    renderStorefront();
+    updateBadges();
+    syncFromSupabase();
+  </script>
+</body>
+</html>
